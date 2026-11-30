@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "test": "node --import ./tests/loader.mjs --test tests/unit.test.ts",
     "typecheck": "tsc -b"
   },
   "dependencies": {

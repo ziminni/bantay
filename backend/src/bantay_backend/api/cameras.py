@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Iterator
+from typing import cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fastapi.responses import StreamingResponse
@@ -14,7 +15,15 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..db import get_db
 from ..models import Camera, CameraStatus, Lab
-from ..schemas import CameraCreate, CameraRead, CameraTestResult, CameraUpdate, CameraZone
+from ..schemas import (
+    CameraCreate,
+    CameraRead,
+    CameraRoleLiteral,
+    CameraStatusLiteral,
+    CameraTestResult,
+    CameraUpdate,
+    CameraZone,
+)
 from ..services.camera_worker import _placeholder_jpeg, manager, probe_camera
 
 router = APIRouter(prefix="/cameras", tags=["Cameras & Live View"])
@@ -28,13 +37,13 @@ def _to_read(camera: Camera, lab_name: str | None = None) -> CameraRead:
         lab_id=camera.lab_id,
         lab_name=lab_name,
         name=camera.name,
-        role=camera.role,
+        role=cast(CameraRoleLiteral, camera.role),
         rtsp_url=camera.rtsp_url,
         enabled=camera.enabled,
-        status=camera.status,
+        status=cast(CameraStatusLiteral, camera.status),
         last_seen_at=camera.last_seen_at,
         last_error=camera.last_error,
-        zones=camera.zones or [],
+        zones=[CameraZone.model_validate(z) for z in (camera.zones or [])],
         created_at=camera.created_at,
         stream_url=f"{settings.api_prefix}/cameras/{camera.id}/stream.mjpeg",
     )
@@ -75,6 +84,7 @@ def create_camera(payload: CameraCreate, db: Session = Depends(get_db)) -> Camer
         rtsp_url=payload.rtsp_url,
         enabled=payload.enabled,
         status=CameraStatus.OFFLINE if payload.enabled else CameraStatus.DISABLED,
+        zones=[z.model_dump() for z in payload.zones],
     )
     db.add(camera)
     try:
