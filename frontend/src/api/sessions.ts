@@ -35,6 +35,13 @@ export async function getEnrollmentSession(sessionId: string): Promise<SessionSt
   return data
 }
 
+export async function getSessionPhotoBlob(sessionId: string, index: number): Promise<Blob> {
+  const { data } = await client.get<Blob>(`/enrollment-sessions/${sessionId}/photos/${index}`, {
+    responseType: 'blob',
+  })
+  return data
+}
+
 export async function uploadSessionPhotos(sessionId: string, files: File[]): Promise<SessionStatusResponse> {
   const form = new FormData()
   files.forEach((file) => {

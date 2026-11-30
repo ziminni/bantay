@@ -13,6 +13,7 @@ import {
   createEnrollmentSession,
   deleteEnrollmentSession,
   getEnrollmentSession,
+  getSessionPhotoBlob,
   type SessionCreateResponse,
 } from '@/api/sessions'
 
@@ -121,8 +122,7 @@ export function PhoneEnrollmentView({ onPhotosReceived, disabled }: PhoneEnrollm
 
             const files: File[] = []
             for (const p of status.photos) {
-              const res = await fetch(p.url)
-              const blob = await res.blob()
+              const blob = await getSessionPhotoBlob(data.session_id, p.index)
               const file = new File([blob], p.filename, {
                 type: p.content_type || blob.type || 'image/jpeg',
               })
