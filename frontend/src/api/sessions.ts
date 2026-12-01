@@ -47,7 +47,7 @@ export async function uploadSessionPhotos(sessionId: string, files: File[]): Pro
   files.forEach((file) => {
     form.append('files', file)
   })
-  const { data } = await client.post<SessionStatusResponse>(`/enrollment-sessions/${sessionId}/photos`, form)
+  const { data } = await client.post<SessionStatusResponse>(`/enrollment-sessions/${sessionId}/photos`, form, { timeout: 180_000 })
   return data
 }
 

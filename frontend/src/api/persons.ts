@@ -60,7 +60,8 @@ export async function listFaces(personId: number): Promise<FaceEmbeddingRead[]> 
 export async function enrollFaces(personId: number, files: File[]): Promise<EnrollmentResult> {
   const form = new FormData()
   files.forEach((file) => form.append('files', file))
-  const { data } = await client.post<EnrollmentResult>(`/persons/${personId}/faces`, form)
+  // ponytail: 10 photos + InsightFace over the tunnel can exceed the default 30 s.
+  const { data } = await client.post<EnrollmentResult>(`/persons/${personId}/faces`, form, { timeout: 180_000 })
   return data
 }
 
